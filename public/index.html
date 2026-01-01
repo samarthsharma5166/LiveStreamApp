@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stream Dashboard</title>
+  <style>
+    /* --- Global Reset & Font --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* --- Card Container --- */
+    .dashboard {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      border-radius: 16px;
+      padding: 40px 50px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .dashboard h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 25px;
+      color: #00ffff;
+    }
+
+    /* --- Form Styling --- */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      color: #ccc;
+      text-align: left;
+    }
+
+    input[type="date"],
+    input[type="file"] {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+
+    input[type="date"]:focus,
+    input[type="file"]:focus {
+      border-color: #00ffff;
+      outline: none;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* --- Button --- */
+    button {
+      background: #00ffff;
+      color: #000;
+      border: none;
+      padding: 12px 0;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #00cccc;
+      transform: translateY(-1px);
+    }
+
+    /* --- Response Alert --- */
+    #response {
+      margin-top: 20px;
+      font-size: 0.95rem;
+      color: #00ff99;
+    }
+
+    /* --- Mobile Friendly --- */
+    @media (max-width: 500px) {
+      .dashboard {
+        padding: 30px 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <h1>🎥 Stream Controller</h1>
+
+    <form id="streamForm">
+      <label for="scheduleDate">Schedule Date & Time</label>
+      <input type="datetime-local" id="scheduleDate" name="scheduleDate" required />
+
+      <label for="streamKey">Stream Key</label>
+      <input type="text" id="streamKey" name="streamKey" required />
+
+      <label for="video">Select Video File</label>
+      <input type="file" id="video" name="video" accept="video/*" required />
+
+      <button type="submit" id="startStream">Start Streaming</button>
+    </form>
+
+    <div id="response"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("streamForm");
+    const responseDiv = document.getElementById("response");
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+
+      const scheduleDate = document.getElementById("scheduleDate").value;
+      const video = document.getElementById("video").files[0];
+      const streamKey = document.getElementById("streamKey").value
+
+      if (!scheduleDate || !video) {
+        alert("Please select both a schedule date and a video file.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("scheduleDate", scheduleDate);
+      formData.append("video", video);
+      formData.append("streamKey",streamKey)
+
+      responseDiv.textContent = "Uploading and scheduling stream...";
+      responseDiv.style.color = "#ffcc00";
+
+      try {
+        const res = await fetch("/start-stream", {
+          method: "POST",
+          body: formData,
+        });
+        const text = await res.text();
+
+        responseDiv.textContent = text;
+        responseDiv.style.color = res.ok ? "#00ff99" : "#ff4444";
+      } catch (err) {
+        responseDiv.textContent = "Error connecting to server.";
+        responseDiv.style.color = "#ff4444";
+      }
+    };
+  </script>
+</body>
+</html>
